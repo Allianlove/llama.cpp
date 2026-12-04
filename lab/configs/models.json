@@ -1,0 +1,84 @@
+{
+  "_comment": "模型权重清单。sha256 首次下载后由 fetch_models.ps1 回填，用于保证任何一次重跑用的是同一份文件。",
+  "mirror_priority": ["https://huggingface.co", "https://hf-mirror.com"],
+  "models": [
+    {
+      "id": "qwen3-0.6b-q4km",
+      "family": "Qwen3",
+      "params": "0.6B",
+      "quant": "Q4_K_M",
+      "bits_per_weight": 4.9,
+      "repo": "Qwen/Qwen3-0.6B-GGUF",
+      "file": "Qwen3-0.6B-Q4_K_M.gguf",
+      "size_mb": 397,
+      "license": "Apache-2.0",
+      "sha256": null
+    },
+    {
+      "id": "qwen3-0.6b-q8",
+      "family": "Qwen3",
+      "params": "0.6B",
+      "quant": "Q8_0",
+      "bits_per_weight": 8.1,
+      "repo": "Qwen/Qwen3-0.6B-GGUF",
+      "file": "Qwen3-0.6B-Q8_0.gguf",
+      "size_mb": 609.8,
+      "license": "Apache-2.0",
+      "sha256": null,
+      "_note": "该文件在 ModelScope 镜像上实测存在，可直接下载"
+    },
+    {
+      "id": "qwen3-0.6b-f16",
+      "family": "Qwen3",
+      "params": "0.6B",
+      "quant": "FP16",
+      "bits_per_weight": 16.0,
+      "repo": "Qwen/Qwen3-0.6B-GGUF",
+      "file": "Qwen3-0.6B-f16.gguf",
+      "size_mb": 1191,
+      "license": "Apache-2.0",
+      "sha256": null
+    },
+    {
+      "id": "qwen3-1.7b-q4km",
+      "family": "Qwen3",
+      "params": "1.7B",
+      "quant": "Q4_K_M",
+      "bits_per_weight": 4.9,
+      "repo": "Qwen/Qwen3-1.7B-GGUF",
+      "file": "Qwen3-1.7B-Q4_K_M.gguf",
+      "size_mb": 1055,
+      "license": "Apache-2.0",
+      "sha256": null
+    },
+    {
+      "id": "qwen3-1.7b-q8",
+      "family": "Qwen3",
+      "params": "1.7B",
+      "quant": "Q8_0",
+      "bits_per_weight": 8.1,
+      "repo": "Qwen/Qwen3-1.7B-GGUF",
+      "file": "Qwen3-1.7B-Q8_0.gguf",
+      "size_mb": 1760,
+      "license": "Apache-2.0",
+      "sha256": null
+    },
+    {
+      "id": "gemma3-1b-q4km",
+      "family": "Gemma3",
+      "params": "1B",
+      "quant": "Q4_K_M",
+      "bits_per_weight": 4.9,
+      "repo": "google/gemma-3-1b-it-qat-q4_0-gguf",
+      "file": "gemma-3-1b-it-q4_0.gguf",
+      "size_mb": 806,
+      "license": "Gemma Terms of Use",
+      "sha256": null,
+      "_note": "需先在 HuggingFace 页面接受许可并配置 HF_TOKEN"
+    }
+  ],
+  "program_arch": {
+    "Qwen3-0.6B": {"layers": 28, "hidden": 1024, "heads": 16, "kv_heads": 8, "head_dim": 128, "vocab": 151936, "tied_embedding": true, "intermediate": 3072},
+    "Qwen3-1.7B": {"layers": 28, "hidden": 2048, "heads": 16, "kv_heads": 8, "head_dim": 128, "vocab": 151936, "tied_embedding": true, "intermediate": 6144}
+  }
+}

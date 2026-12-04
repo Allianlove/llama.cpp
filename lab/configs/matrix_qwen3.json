@@ -1,0 +1,58 @@
+{
+  "_comment": "五组实验的完整参数。bench_matrix.py --exp E1 时只跑对应组。",
+  "common": {
+    "n_prompt": 512,
+    "n_gen": 128,
+    "repetitions": 5,
+    "rss_interval_ms": 100
+  },
+  "experiments": {
+    "E1": {
+      "desc": "线程扩展性：0.6B Q4_K_M，固定 512 上下文，扫描线程数",
+      "models": ["qwen3-0.6b-q4km"],
+      "threads": [1, 2, 4, 6, 8, 14, 20],
+      "ctx": [512],
+      "kv": ["f16"],
+      "gpu_layers": [0],
+      "out": "e1_threads.csv"
+    },
+    "E2": {
+      "desc": "量化档位：6 线程固定，比较权重精度",
+      "models": ["qwen3-0.6b-q4km", "qwen3-0.6b-q8", "qwen3-0.6b-f16",
+                 "qwen3-1.7b-q4km", "qwen3-1.7b-q8"],
+      "threads": [6],
+      "ctx": [512],
+      "kv": ["f16"],
+      "gpu_layers": [0],
+      "out": "e2_quant.csv"
+    },
+    "E3": {
+      "desc": "后端对比：CPU 6 线程 / CUDA 全卸载 / CUDA 部分卸载",
+      "models": ["qwen3-0.6b-q4km"],
+      "threads": [6],
+      "ctx": [512],
+      "kv": ["f16"],
+      "gpu_layers": [0, 14, 99],
+      "out": "e3_backend.csv"
+    },
+    "E4": {
+      "desc": "上下文与 KV：验证 KV 容量模型",
+      "models": ["qwen3-0.6b-q4km"],
+      "threads": [6],
+      "ctx": [512, 2048, 4096, 8192],
+      "kv": ["f16", "q8_0"],
+      "gpu_layers": [0],
+      "out": "e4_context.csv"
+    },
+    "E5": {
+      "desc": "微批调优：批大小与并行序列",
+      "models": ["qwen3-0.6b-q4km"],
+      "threads": [6],
+      "ctx": [2048],
+      "kv": ["f16"],
+      "gpu_layers": [0],
+      "batch": [128, 256, 512],
+      "out": "e5_batch.csv"
+    }
+  }
+}
