@@ -62,7 +62,7 @@ class RssSampler(threading.Thread):
         self.pid = pid
         self.interval = interval
         self.peak_mb = 0.0
-        self._stop = threading.Event()
+        self._stop_evt = threading.Event()
 
     def run(self):
         try:
@@ -73,7 +73,7 @@ class RssSampler(threading.Thread):
             proc = psutil.Process(self.pid)
         except Exception:
             return
-        while not self._stop.is_set():
+        while not self._stop_evt.is_set():
             try:
                 total = proc.memory_info().rss
                 for child in proc.children(recursive=True):
@@ -84,10 +84,10 @@ class RssSampler(threading.Thread):
                 self.peak_mb = max(self.peak_mb, total / 1024 ** 2)
             except Exception:
                 break
-            self._stop.wait(self.interval)
+            self._stop_evt.wait(self.interval)
 
     def stop(self):
-        self._stop.set()
+        self._stop_evt.set()
 
 
 # ------------------------------------------------------------------ 解析
@@ -100,14 +100,19 @@ def parse_bench_json(stdout):
 
     pp = tg = None
     for rec in data:
-        name = str(rec.get('test', ''))
         ts = rec.get('avg_ts', rec.get('t_s', rec.get('t/s')))
         if ts is None:
             continue
-        if name.startswith('pp'):
-            pp = float(ts)
-        elif name.startswith('tg'):
+        name = str(rec.get('test', ''))
+        if name:
+            is_tg = name.startswith('tg')
+        else:
+            # 新格式无 test 字段，用 n_gen 判别：有生成长度即 tg
+            is_tg = int(rec.get('n_gen') or 0) > 0
+        if is_tg:
             tg = float(ts)
+        else:
+            pp = float(ts)
     if pp is None and tg is None:
         return None
     return {'pp_ts': pp, 'tg_ts': tg}
