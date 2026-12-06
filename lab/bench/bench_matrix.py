@@ -26,7 +26,7 @@ import threading
 import time
 
 FIELDS = ['exp', 'config_hash', 'model_id', 'params', 'quant', 'threads', 'ctx',
-          'kv', 'gpu_layers', 'batch', 'pp_ts', 'tg_ts', 'peak_rss_mb',
+          'kv', 'gpu_layers', 'batch', 'depth', 'pp_ts', 'tg_ts', 'peak_rss_mb',
           'duration_s', 'status', 'cmd']
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
@@ -50,7 +50,7 @@ def model_path(models_dir, entry):
 
 def cfg_hash(row):
     key = '|'.join(str(row.get(k, '')) for k in
-                   ('model_id', 'threads', 'ctx', 'kv', 'gpu_layers', 'batch'))
+                   ('model_id', 'threads', 'ctx', 'kv', 'gpu_layers', 'batch', 'depth'))
     return hashlib.sha1(key.encode('utf-8')).hexdigest()[:12]
 
 
@@ -150,6 +150,10 @@ def build_argv(bench, cfg, entry, models_dir, combo):
         argv += ['-ctk', combo['kv'], '-ctv', combo['kv']]
     if combo.get('batch'):
         argv += ['-b', str(combo['batch'])]
+    depth = combo.get('depth')
+    if depth:
+        # -d 让生成测试在指定深度的 KV 上解码，才真正测到 KV 读取开销
+        argv += ['-d', str(depth)]
     argv += cfg.get('extra_args', [])
     return argv
 
@@ -202,16 +206,17 @@ def main():
 
     grid = list(itertools.product(exp['models'], exp['threads'], exp['ctx'],
                                  exp['kv'], exp['gpu_layers'],
-                                 exp.get('batch', [None])))
+                                 exp.get('batch', [None]),
+                                 exp.get('depth', [0])))
 
     rows = []
-    for mid, threads, ctx, kv, ngl, batch in grid:
+    for mid, threads, ctx, kv, ngl, batch, depth in grid:
         entry = reg[mid]
         if not args.dry_run and not os.path.isfile(model_path(args.models_dir, entry)):
             print('[skip] 缺权重：%s' % entry['file'], flush=True)
             continue
         combo = {'threads': threads, 'ctx': ctx, 'kv': kv,
-                 'gpu_layers': ngl, 'batch': batch}
+                 'gpu_layers': ngl, 'batch': batch, 'depth': depth}
         row = {'exp': args.exp, 'config_hash': cfg_hash(dict(combo, model_id=mid)),
                'model_id': mid, 'params': entry['params'], 'quant': entry['quant'],
                **combo}

@@ -19,7 +19,10 @@ def load_rows(results_dir):
         if os.path.basename(path) == 'summary.csv':
             continue
         with open(path, encoding='utf-8') as f:
-            for r in csv.DictReader(f):
+            reader = csv.DictReader(f)
+            if 'model_id' not in (reader.fieldnames or []):
+                continue
+            for r in reader:
                 r['_file'] = os.path.basename(path)
                 rows.append(r)
     return rows
@@ -39,22 +42,39 @@ def main():
     ap.add_argument('--bw', type=float, default=36.0, help='标定的有效带宽 GB/s')
     args = ap.parse_args()
 
-    reg = {m['id']: m for m in json.load(open(args.models, encoding='utf-8'))['models']}
+    cfg = json.load(open(args.models, encoding='utf-8'))
+    reg = {m['id']: m for m in cfg['models']}
+    arch = cfg.get('program_arch', {})
     rows = load_rows(args.results)
     if not rows:
         print('没有找到结果 CSV，先跑 bench_matrix.py')
         return 1
 
     for r in rows:
-        bits = reg.get(r['model_id'], {}).get('bits_per_weight')
-        size = reg.get(r['model_id'], {}).get('size_mb')
-        r['weight_gb'] = round(size / 1024.0, 2) if size else ''
-        if bits and size:
-            r['upper_ts'] = round(args.bw / (size / 1024.0), 1)
+        meta = reg.get(r.get('model_id'), {})
+        bits = meta.get('bits_per_weight')
+        size = meta.get('size_mb')
+        # 每 token 需搬运的字节：权重全量 + 该上下文长度下的 KV 读取
+        w_gb = size / 1024.0 / 1024.0 * 1024 / 1024 if size else None  # size_mb -> GB
+        w_gb = (size / 1024.0) if size else None
+        a = arch.get('%s-%s' % (meta.get('family', ''), meta.get('params', '')), {})
+        kv_bytes = 0
+        if a:
+            kv_bytes = (2 * a['layers'] * a['kv_heads'] * a['head_dim']
+                        * (2 if r.get('kv') == 'f16' else 1))
+        ctx = to_float(r.get('depth')) or to_float(r.get('ctx')) or 0
+        if w_gb:
+            per_token_gb = w_gb + ctx * kv_bytes / 1024.0 ** 3
+            r['weight_gb'] = round(w_gb, 3)
+            r['per_token_mb'] = round(per_token_gb * 1024, 1)
+            r['upper_ts'] = round(args.bw / per_token_gb, 1)
         else:
+            r['weight_gb'] = ''
+            r['per_token_mb'] = ''
             r['upper_ts'] = ''
         tg = to_float(r.get('tg_ts'))
-        if tg and r['upper_ts']:
+        is_gpu = r.get('exp') == 'E3' or (to_float(r.get('gpu_layers')) or 0) > 0
+        if tg and r.get('upper_ts') and not is_gpu:
             r['eta'] = round(tg / r['upper_ts'], 2)
         else:
             r['eta'] = ''

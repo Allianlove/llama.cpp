@@ -36,13 +36,23 @@
       "out": "e3_backend.csv"
     },
     "E4": {
-      "desc": "上下文与 KV：验证 KV 容量模型",
+      "desc": "预填充随上下文长度：-p 扫描，测 pp 的注意力开销增长",
       "models": ["qwen3-0.6b-q4km"],
       "threads": [6],
       "ctx": [512, 2048, 4096, 8192],
       "kv": ["f16", "q8_0"],
       "gpu_layers": [0],
       "out": "e4_context.csv"
+    },
+    "E6": {
+      "desc": "解码随 KV 深度：-d 扫描，真正验证每 token 读取 KV 的带宽模型",
+      "models": ["qwen3-0.6b-q4km"],
+      "threads": [6],
+      "ctx": [512],
+      "kv": ["f16", "q8_0"],
+      "gpu_layers": [0],
+      "depth": [512, 2048, 4096, 8192],
+      "out": "e6_depth.csv"
     },
     "E5": {
       "desc": "微批调优：批大小与并行序列",
