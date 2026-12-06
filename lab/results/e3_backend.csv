@@ -1,0 +1,4 @@
+exp,config_hash,model_id,params,quant,threads,ctx,kv,gpu_layers,batch,pp_ts,tg_ts,peak_rss_mb,duration_s,status,cmd
+E3,a88340831364,qwen3-0.6b-q4km,0.6B,Q4_K_M,6,512,f16,0,,3031.538117,81.55567,867.9,9.4,ok,C:\llama-cpp-win\core-repo\build-cuda\bin\Release\llama-bench.exe -m C:\llama-cpp-win\models\Qwen3-0.6B-Q4_K_M.gguf -t 6 -p 384 -n 128 -r 5 -ngl 0 -o json
+E3,7b1f20e715cd,qwen3-0.6b-q4km,0.6B,Q4_K_M,6,512,f16,14,,5100.180215,140.952133,857.2,5.8,ok,C:\llama-cpp-win\core-repo\build-cuda\bin\Release\llama-bench.exe -m C:\llama-cpp-win\models\Qwen3-0.6B-Q4_K_M.gguf -t 6 -p 384 -n 128 -r 5 -ngl 14 -o json
+E3,af0de167a299,qwen3-0.6b-q4km,0.6B,Q4_K_M,6,512,f16,99,,19157.708996,309.094272,817.7,3.0,ok,C:\llama-cpp-win\core-repo\build-cuda\bin\Release\llama-bench.exe -m C:\llama-cpp-win\models\Qwen3-0.6B-Q4_K_M.gguf -t 6 -p 384 -n 128 -r 5 -ngl 99 -o json

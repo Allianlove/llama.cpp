@@ -1,0 +1,6 @@
+exp,config_hash,model_id,params,quant,threads,ctx,kv,gpu_layers,batch,pp_ts,tg_ts,peak_rss_mb,duration_s,status,cmd
+E2,a88340831364,qwen3-0.6b-q4km,0.6B,Q4_K_M,6,512,f16,0,,609.021583,91.484936,734.2,11.5,ok,C:\llama-cpp-win\core-repo\build\bin\Release\llama-bench.exe -m C:\llama-cpp-win\models\Qwen3-0.6B-Q4_K_M.gguf -t 6 -p 384 -n 128 -r 5 -ngl 0 -o json
+E2,e9b98e99653a,qwen3-0.6b-q8,0.6B,Q8_0,6,512,f16,0,,235.479251,60.248432,758.0,21.2,ok,C:\llama-cpp-win\core-repo\build\bin\Release\llama-bench.exe -m C:\llama-cpp-win\models\Qwen3-0.6B-Q8_0.gguf -t 6 -p 384 -n 128 -r 5 -ngl 0 -o json
+E2,d791b754a818,qwen3-0.6b-f16,0.6B,BF16,6,512,f16,0,,219.216429,33.579967,1291.9,30.4,ok,C:\llama-cpp-win\core-repo\build\bin\Release\llama-bench.exe -m C:\llama-cpp-win\models\Qwen3-0.6B-BF16.gguf -t 6 -p 384 -n 128 -r 5 -ngl 0 -o json
+E2,084e826a2d03,qwen3-1.7b-q4km,1.7B,Q4_K_M,6,512,f16,0,,188.71075,32.772456,1872.2,33.1,ok,C:\llama-cpp-win\core-repo\build\bin\Release\llama-bench.exe -m C:\llama-cpp-win\models\Qwen3-1.7B-Q4_K_M.gguf -t 6 -p 384 -n 128 -r 5 -ngl 0 -o json
+E2,a1555e9c655f,qwen3-1.7b-q8,1.7B,Q8_0,6,512,f16,0,,89.492559,23.88856,1916.9,53.8,ok,C:\llama-cpp-win\core-repo\build\bin\Release\llama-bench.exe -m C:\llama-cpp-win\models\Qwen3-1.7B-Q8_0.gguf -t 6 -p 384 -n 128 -r 5 -ngl 0 -o json
